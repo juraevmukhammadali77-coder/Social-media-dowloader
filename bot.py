@@ -45,6 +45,24 @@ logging.basicConfig(
 )
 logger = logging.getLogger("video_downloader_bot")
 
+
+def configure_ffmpeg_path():
+    # System PATH dan tashqari, winget orqali o'rnatilgan ffmpeg ni avtomatik qidirib topish
+    appdata = os.getenv("LOCALAPPDATA", "")
+    if appdata:
+        winget_dir = os.path.join(appdata, "Microsoft", "WinGet", "Packages")
+        if os.path.exists(winget_dir):
+            for root, dirs, files in os.walk(winget_dir):
+                if "ffmpeg.exe" in files:
+                    os.environ["PATH"] = root + os.pathsep + os.environ.get("PATH", "")
+                    logger.info(f"FFmpeg topildi va PATH ga qo'shildi: {root}")
+                    return
+    logger.warning("FFmpeg winget papkasidan topilmadi. Tizim PATH idan foydalaniladi.")
+
+
+configure_ffmpeg_path()
+
+
 # ---------------------------------------------------------------------------
 # Qo'llab-quvvatlanadigan platformalarni aniqlash uchun regex
 # ---------------------------------------------------------------------------
