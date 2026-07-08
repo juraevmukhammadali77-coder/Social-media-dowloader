@@ -113,12 +113,25 @@ def download_video(url: str, out_dir: str) -> dict:
         info = ydl.extract_info(url, download=True)
         filepath = ydl.prepare_filename(info)
 
+        logger.info(f"yt-dlp tayyorlagan fayl nomi: {filepath}")
+
         # merge_output_format tufayli kengaytma o'zgargan bo'lishi mumkin
         if not os.path.exists(filepath):
             base, _ = os.path.splitext(filepath)
             candidate = base + ".mp4"
             if os.path.exists(candidate):
                 filepath = candidate
+                logger.info(f"Fayl topildi (MP4 candidate): {filepath}")
+            else:
+                # Agar fayl baribir topilmasa, vaqtinchalik papkadagi barcha fayllarni ko'ramiz
+                logger.warning(f"Tayyorlangan fayl topilmadi: {filepath}. Papka tarkibi tekshirilmoqda...")
+                if os.path.exists(out_dir):
+                    files_in_dir = os.listdir(out_dir)
+                    logger.warning(f"Papka tarkibi: {files_in_dir}")
+                    if files_in_dir:
+                        # Birinchi faylni tanlab ko'ramiz
+                        filepath = os.path.join(out_dir, files_in_dir[0])
+                        logger.info(f"Papkadagi birinchi muqobil fayl tanlandi: {filepath}")
 
         return {
             "path": filepath,
